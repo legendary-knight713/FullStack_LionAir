@@ -1,4 +1,4 @@
-﻿@model WEB2020Apr_P01_T4.ViewModel.ScheduleRouteViewModel
+﻿@model WEB2020Apr_P01_T4.ViewModel.RouteViewModel
 @{
     Layout = "/Views/Shared/_Layout.cshtml";
 }
@@ -39,9 +39,8 @@
         </div>
 
         <div class="col-sm table-switch right">
-            @Html.ActionLink("Flight Route", "Index", "FlightScheduling", new { @isFlightSchedule = false }, new { @class = "btn btn-primary " })
-            @Html.ActionLink("Flight Scheduling", "Index", "FlightScheduling", new { @isFlightSchedule = true }, new { @class = "btn btn-primary " })
-
+            @Html.ActionLink("Flight Route", "Index", "FlightScheduling", new {  }, new { @class = "btn btn-primary " })
+            @Html.ActionLink("Flight Scheduling", "Schedule", "FlightScheduling", new {  }, new { @class = "btn btn-primary " })
         </div>
     </div>
 
@@ -50,24 +49,62 @@
             <p class="dash-info green"><span class="dash-header"> @Model.TicketSize</span> <br>Tickets Brought</p>
         </div>
         <div class="col-sm">
-            <p class="dash-info red"><span class="dash-header"> @Model.ScheduleViewModel.RouteList.Count()</span> <br>Routes</p>
+            <p class="dash-info red"><span class="dash-header"> @Model.RouteList.Count()</span> <br>Routes</p>
         </div>
     </div>
     <div class="row">
         <div class="col col-sm">
-            @if (Model.ScheduleViewModel.ScheduleForm.isFlightSchedule)
-            {
-                @await Html.PartialAsync("_Schedules.cshtml", Model.ScheduleViewModel)
-            }
-            else
-            {
-                @await Html.PartialAsync("_Route.cshtml", Model.ScheduleViewModel)
-            }
+            <table id="myTable" class="table ">
+                <thead>
+                    <tr>
+                        <th scope="col">@Html.DisplayNameFor(route => route.RouteList.First().RouteID)</th>
+                        <th scope="col">@Html.DisplayNameFor(route => route.RouteList.First().DepartureCity)</th>
+                        <th scope="col">@Html.DisplayNameFor(route => route.RouteList.First().DepartureCountry)</th>
+                        <th scope="col">@Html.DisplayNameFor(route => route.RouteList.First().ArrivalCity)</th>
+                        <th scope="col">@Html.DisplayNameFor(route => route.RouteList.First().ArrivalCountry)</th>
+                        <th scope="col">@Html.DisplayNameFor(route => route.RouteList.First().FlightDuration)</th>
+                        <th scope="col"></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var route in Model.RouteList)
+                    {
+                        <tr>
+                            <td>@route.RouteID</td>
+                            <td>@route.DepartureCity</td>
+                            <td>@route.DepartureCountry</td>
+                            <td>@route.ArrivalCity</td>
+                            <td>@route.ArrivalCountry</td>
+                            @if (@route.FlightDuration != null)
+                            {
+                                <td>@route.FlightDuration</td>
+                            }
+                            else
+                            {
+                                <td>UNKNOWN</td>
+                            }
+                            <td>@Html.ActionLink("Add", "AddSchedule", "FlightScheduling", new { @id = route.RouteID }, new { @class = "btn btn-primary " })</td>
 
+                        </tr>
+
+                    }
+
+
+                </tbody>
+            </table>
 
         </div>
     </div>
 </div>
+
+@if (Model.ShowAddPop)
+{
+    @await Html.PartialAsync("_ScheduleForm.cshtml", Model.FlightSchedule)
+}
+
+
+
+
 
 
 <div class="bg-modal">
